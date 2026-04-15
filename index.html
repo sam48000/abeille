@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculateur Commissions — Abeille Assurances</title>
+<style>
+:root {
+  --yellow:#F5C500; --yellow-d:#D4A800; --navy:#1A1A2E; --navy2:#2D3561;
+  --bg:#F4F6FA; --white:#FFFFFF; --border:#E2E8F0; --text:#1A202C;
+  --muted:#718096; --green:#38A169; --red:#E53E3E; --orange:#DD6B20;
+  --shadow:0 4px 20px rgba(0,0,0,0.08); --r:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text)}
+
+/* HEADER */
+.hdr{background:linear-gradient(135deg,var(--navy),var(--navy2));padding:20px 36px;display:flex;align-items:center;gap:16px;box-shadow:0 2px 12px rgba(0,0,0,.25)}
+.logo{width:50px;height:50px;border-radius:13px;background:var(--yellow);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0}
+.hdr h1{color:#fff;font-size:19px;font-weight:700}
+.hdr p{color:rgba(255,255,255,.6);font-size:12px;margin-top:2px}
+.hdr-badge{margin-left:auto;background:rgba(245,197,0,.15);border:1px solid rgba(245,197,0,.4);color:var(--yellow);padding:5px 13px;border-radius:20px;font-size:11px;font-weight:700}
+
+/* LAYOUT */
+.wrap{max-width:1300px;margin:0 auto;padding:26px 20px}
+.grid{display:grid;grid-template-columns:490px 1fr;gap:22px;align-items:start}
+@media(max-width:960px){.grid{grid-template-columns:1fr}}
+
+/* CARD */
+.card{background:var(--white);border-radius:var(--r);box-shadow:var(--shadow);padding:22px;border:1px solid var(--border);margin-bottom:20px}
+.card:last-child{margin-bottom:0}
+.card-title{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--navy);margin-bottom:18px;padding-bottom:12px;border-bottom:3px solid var(--yellow);display:flex;align-items:center;gap:7px}
+
+/* PROTOCOL */
+.proto{background:linear-gradient(135deg,var(--navy),var(--navy2));border-radius:var(--r);padding:20px 26px;margin-bottom:22px;box-shadow:var(--shadow)}
+.proto-title{color:var(--yellow);font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.8px;margin-bottom:16px;display:flex;align-items:center;gap:7px}
+.proto-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+@media(max-width:800px){.proto-grid{grid-template-columns:1fr 1fr}}
+.pf label{color:rgba(255,255,255,.7);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:5px}
+.pf input,.pf select{background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.2);color:#fff;border-radius:8px;padding:8px 11px;width:100%;font-size:14px;font-weight:600}
+.pf input:focus,.pf select:focus{outline:none;border-color:var(--yellow)}
+.pf select option{background:var(--navy);color:#fff}
+
+/* FORM */
+.fg{margin-bottom:13px}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+label{display:block;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px}
+input[type=number],select{width:100%;padding:9px 12px;border:2px solid var(--border);border-radius:8px;font-size:14px;color:var(--text);background:#fff;transition:border-color .15s}
+input:focus,select:focus{outline:none;border-color:var(--yellow)}
+
+/* TABS */
+.tabs{display:flex;gap:3px;background:var(--bg);border-radius:9px;padding:3px;margin-bottom:18px}
+.tab{flex:1;padding:8px 4px;border:none;border-radius:7px;cursor:pointer;font-size:12px;font-weight:700;background:transparent;color:var(--muted);transition:all .15s}
+.tab.active{background:var(--yellow);color:var(--navy)}
+.tp{display:none}.tp.active{display:block}
+
+/* PREVIEW */
+.prev{background:linear-gradient(135deg,#FAFBFF,#F0F4FF);border:2px solid var(--border);border-radius:10px;padding:14px 16px;margin:14px 0 12px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.prev.red-bg{background:linear-gradient(135deg,#FFF5F5,#FED7D7);border-color:#FEB2B2}
+.prev-lbl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px}
+.prev-val{font-size:20px;font-weight:800;color:var(--navy)}
+.prev-val.g{color:var(--green)}.prev-val.r{color:var(--red)}
+.span2{grid-column:1/-1}
+
+/* BUTTONS */
+.btn{width:100%;padding:11px;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;transition:all .15s}
+.btn-y{background:var(--yellow);color:var(--navy)}.btn-y:hover{background:var(--yellow-d);transform:translateY(-1px)}
+.btn-r{background:var(--red);color:#fff}.btn-r:hover{background:#C53030;transform:translateY(-1px)}
+
+/* CALLOUT */
+.info{background:#FFFBEB;border-left:4px solid var(--yellow);border-radius:0 8px 8px 0;padding:9px 13px;font-size:12px;color:#7B6000;margin-top:11px;line-height:1.5}
+.warn{background:#FFF5F5;border-left:4px solid var(--red);border-radius:0 8px 8px 0;padding:9px 13px;font-size:12px;color:#9B2C2C;margin-top:11px;line-height:1.5}
+.ok{background:#F0FFF4;border-left:4px solid var(--green);border-radius:0 8px 8px 0;padding:9px 13px;font-size:12px;color:#276749;margin-top:11px;line-height:1.5}
+
+/* TABLE */
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead th{padding:9px 11px;background:var(--bg);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);text-align:left;white-space:nowrap}
+tbody td{padding:10px 11px;border-bottom:1px solid var(--border);vertical-align:middle}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:#FAFBFF}
+tr.reprise-row td{color:var(--red)}
+
+/* BADGE */
+.badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:700;white-space:nowrap}
+.b-ep{background:#EBF8FF;color:#2C5282}
+.b-pe{background:#F0FFF4;color:#276749}
+.b-pr{background:#FFF5F5;color:#9B2C2C}
+.b-rp{background:#FED7D7;color:#9B2C2C}
+.b-es{background:#F7FAFC;color:#718096}
+
+/* BTN REMOVE */
+.btn-rm{border:none;background:#FFF5F5;color:var(--red);border-radius:6px;padding:4px 9px;cursor:pointer;font-size:11px;font-weight:700}
+.btn-rm:hover{background:var(--red);color:#fff}
+
+/* TOTALS */
+.totals{background:linear-gradient(135deg,var(--yellow),#F0A500);border-radius:var(--r);padding:22px;margin-bottom:20px;box-shadow:var(--shadow)}
+.tg{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.tlbl{font-size:11px;font-weight:700;color:rgba(26,26,46,.6);text-transform:uppercase;letter-spacing:.7px;margin-bottom:5px}
+.tval{font-size:28px;font-weight:900;color:var(--navy)}
+
+/* PROGRESS */
+.psec{margin-top:18px}
+.ph{display:flex;justify-content:space-between;font-size:12px;font-weight:600;color:rgba(26,26,46,.8);margin-bottom:6px}
+.pb{height:7px;background:rgba(26,26,46,.15);border-radius:4px;overflow:hidden}
+.pf{height:100%;background:var(--navy);border-radius:4px;transition:width .4s}
+.pi{font-size:11px;color:rgba(26,26,46,.6);margin-top:5px}
+
+/* EMPTY */
+.empty{text-align:center;padding:32px 16px;color:var(--muted)}
+.empty-icon{font-size:34px;margin-bottom:8px}
+
+/* DDA */
+.dda-item{display:flex;align-items:flex-start;gap:9px;padding:9px 12px;background:var(--bg);border-radius:8px;margin-bottom:7px;font-size:12px}
+.dda-icon{font-size:15px;flex-shrink:0}
+.dda-text{line-height:1.4}
+.dda-text strong{display:block;margin-bottom:1px;color:var(--navy)}
+.dda-text span{color:var(--muted)}
+
+/* SANCTION TABLE */
+.sanction-table table{font-size:11px}
+.sanction-table thead th{background:#FFF5F5;color:#9B2C2C;font-size:10px}
+.sanction-table tbody td{font-size:11px}
+.penalty{color:var(--red);font-weight:700}
+.ok-val{color:var(--green);font-weight:700}
+
+/* AE CORRIGE */
+.ae-result{background:linear-gradient(135deg,#1A1A2E,#2D3561);border-radius:10px;padding:16px;margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ae-lbl{color:rgba(255,255,255,.6);font-size:10px;text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px}
+.ae-val{color:#fff;font-size:20px;font-weight:800}
+.ae-val.adjusted{color:var(--yellow)}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="logo">🐝</div>
+  <div>
+    <h1>Calculateur de Commissions Abeille</h1>
+    <p>Gestionnaire de Patrimoine — Surcommissions &amp; Allocations Exceptionnelles</p>
+  </div>
+  <div class="hdr-badge">v2026</div>
+</div>
+
+<div class="wrap">
+
+  <!-- ═══ PROTOCOL ═══ -->
+  <div class="proto">
+    <div class="proto-title">⚙️ Paramètres du Protocole d'Allocations Exceptionnelles</div>
+    <div class="proto-grid">
+      <div class="pf">
+        <label>Taux AE Épargne / Retraite (%)</label>
+        <input type="number" id="ae-ep" value="34" min="0" max="100" step=".5" oninput="recalcAll()">
+      </div>
+      <div class="pf">
+        <label>Taux AE Prévoyance (%)</label>
+        <input type="number" id="ae-pr" value="34" min="0" max="100" step=".5" oninput="recalcAll()">
+      </div>
+      <div class="pf">
+        <label>Encours Épargne cabinet</label>
+        <select id="encours-cat" onchange="calcDDA()">
+          <option value="low">Encours &lt; 10 M€</option>
+          <option value="high">Encours ≥ 10 M€</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid">
+
+    <!-- ═══ LEFT ═══ -->
+    <div>
+
+      <!-- ── FORM CARD ── -->
+      <div class="card">
+        <div class="card-title">➕ Saisir une ligne</div>
+        <div class="tabs">
+          <button class="tab active" onclick="sw('ep',this)">Épargne</button>
+          <button class="tab" onclick="sw('pe',this)">PERIN</button>
+          <button class="tab" onclick="sw('pr',this)">Prévoyance</button>
+          <button class="tab" onclick="sw('rp',this)">⬇ Reprise</button>
+        </div>
+
+        <!-- ─ ÉPARGNE ─ -->
+        <div id="tab-ep" class="tp active">
+          <div class="fg">
+            <label>Mode de commissionnement</label>
+            <select id="ep-mode" onchange="chEp()">
+              <option value="am">Acquisition Max (surco ✓)</option>
+              <option value="em">Encours Max (surco ✓)</option>
+              <option value="es">Encours Sélection (pas de surco)</option>
+            </select>
+          </div>
+          <div class="fr">
+            <div class="fg">
+              <label>Type de versement</label>
+              <select id="ep-vtype" onchange="chEp()">
+                <option value="vl">Versement Libre</option>
+                <option value="vp">Versement Programmé</option>
+              </select>
+            </div>
+            <div class="fg">
+              <label>Taux UC global (%)</label>
+              <input type="number" id="ep-uc" value="100" min="0" max="100" step="5" oninput="chEp()">
+            </div>
+          </div>
+          <div id="ep-vl-f" class="fg">
+            <label>Montant du versement libre (€)</label>
+            <input type="number" id="ep-montant" value="100000" min="0" step="5000" oninput="chEp()">
+          </div>
+          <div id="ep-vp-f" style="display:none">
+            <div class="fg">
+              <label>Prime mensuelle (€ / mois)</label>
+              <input type="number" id="ep-pm" value="300" min="0" step="50" oninput="chEp()">
+            </div>
+            <div id="ep-avance-block" class="ok" style="margin-top:0;margin-bottom:12px">
+              💡 <strong>Commission avancée (standard) :</strong>
+              Frais d'entrée <input type="number" id="ep-fe" value="3" min="0" max="4.5" step=".5" style="width:60px;display:inline-block;padding:2px 6px;font-size:13px"> %
+              sur <select id="ep-avance-ans" style="width:80px;display:inline-block;padding:2px 6px;font-size:13px">
+                <option value="1">1 an</option><option value="2">2 ans</option><option value="3">3 ans</option>
+                <option value="4">4 ans</option><option value="5" selected>5 ans</option>
+                <option value="6">6 ans</option><option value="7">7 ans</option>
+              </select>
+              → <strong id="ep-avance-result">—</strong>
+              <script>
+                function calcAvance(){
+                  var pm=parseFloat(document.getElementById('ep-pm').value)||0;
+                  var fe=parseFloat(document.getElementById('ep-fe').value)||0;
+                  var ans=parseInt(document.getElementById('ep-avance-ans').value)||5;
+                  var comm=pm*12*(fe/100)*0.81*ans;
+                  document.getElementById('ep-avance-result').textContent=fmt(comm);
+                }
+                document.getElementById('ep-fe').oninput=function(){calcAvance();chEp()};
+                document.getElementById('ep-avance-ans').onchange=function(){calcAvance();chEp()};
+              </script>
+            </div>
+          </div>
+          <div id="ep-info-es" class="info" style="display:none">
+            ℹ️ <strong>Encours Sélection :</strong> Pas de surco directe. La PP compte pour l'atteinte de l'objectif protocole. Majoration encours : +0,30 % (€) / +0,60 % (UC).
+          </div>
+          <div class="prev">
+            <div><div class="prev-lbl">Production pondérée</div><div class="prev-val" id="ep-pp-p">—</div></div>
+            <div><div class="prev-lbl">Surcommission estimée</div><div class="prev-val g" id="ep-sc-p">—</div></div>
+          </div>
+          <button class="btn btn-y" onclick="addContrat('ep')">Ajouter ce contrat →</button>
+        </div>
+
+        <!-- ─ PERIN ─ -->
+        <div id="tab-pe" class="tp">
+          <div class="fg">
+            <label>Mode de commissionnement</label>
+            <select id="pe-mode" onchange="chPe()">
+              <option value="am">Acquisition Max (surco ✓)</option>
+              <option value="em">Encours Max (surco ✓)</option>
+              <option value="es">Encours Sélection (pas de surco)</option>
+            </select>
+          </div>
+          <div class="fr">
+            <div class="fg">
+              <label>Type de versement</label>
+              <select id="pe-vtype" onchange="chPe()">
+                <option value="vl">Versement Libre</option>
+                <option value="vp">Versement Programmé</option>
+              </select>
+            </div>
+            <div class="fg">
+              <label>Âge de l'assuré</label>
+              <input type="number" id="pe-age" value="45" min="18" max="80" oninput="chPe()">
+            </div>
+          </div>
+          <div class="fg">
+            <label>Taux UC global (%)</label>
+            <input type="number" id="pe-uc" value="100" min="0" max="100" step="5" oninput="chPe()">
+          </div>
+          <div id="pe-vl-f" class="fg">
+            <label>Montant du versement libre (€)</label>
+            <input type="number" id="pe-montant" value="50000" min="0" step="5000" oninput="chPe()">
+          </div>
+          <div id="pe-vp-f" style="display:none">
+            <div class="fg">
+              <label>Prime mensuelle (€ / mois)</label>
+              <input type="number" id="pe-pm" value="200" min="0" step="50" oninput="chPe()">
+            </div>
+          </div>
+          <div id="pe-w64" class="warn" style="display:none">
+            ⚠️ Assuré ≥ 64 ans : pondération PERIN = 0 %. Aucune surcommission possible.
+          </div>
+          <div id="pe-info-es" class="info" style="display:none">
+            ℹ️ <strong>Encours Sélection :</strong> Incompressible 0,5 % sur FE. Pas de surco. PP comptabilisée pour l'objectif.
+          </div>
+          <div class="prev">
+            <div><div class="prev-lbl">Production pondérée</div><div class="prev-val" id="pe-pp-p">—</div></div>
+            <div><div class="prev-lbl">Surcommission estimée</div><div class="prev-val g" id="pe-sc-p">—</div></div>
+          </div>
+          <button class="btn btn-y" onclick="addContrat('pe')">Ajouter ce contrat →</button>
+        </div>
+
+        <!-- ─ PRÉVOYANCE ─ -->
+        <div id="tab-pr" class="tp">
+          <div class="fg">
+            <label>Produit de prévoyance</label>
+            <select id="pr-produit" onchange="chPr()">
+              <option value="sol_pro">Abeille Solution Prévoyance Pro</option>
+              <option value="senseo">Abeille Senséo Prévoyance</option>
+              <option value="senseo_lib">Abeille Senséo Prévoyance LIBERAL</option>
+              <option value="senseo_med_hors">Abeille Senséo MEDICAL (hors infirmière/kiné)</option>
+              <option value="senseo_med_inf">Abeille Senséo MEDICAL infirmière / kiné</option>
+              <option value="senseo_med_med">Abeille Senséo MEDICAL médecin</option>
+              <option value="senseo_agri">Abeille Senséo Prévoyance AGRICOLE</option>
+              <option value="emprunteur">Abeille Garantie Emprunteur</option>
+              <option value="profil_cle">Abeille Profil Clé &amp; Associés</option>
+            </select>
+          </div>
+          <div class="fr">
+            <div class="fg">
+              <label>Scénario</label>
+              <select id="pr-scenario" onchange="chPr()">
+                <option value="an">Affaires nouvelles / augmentation prime</option>
+                <option value="pp">Primes périodiques en cours</option>
+              </select>
+            </div>
+            <div class="fg">
+              <label>1ère prime annualisée HT (€/an)</label>
+              <input type="number" id="pr-prime" value="2000" min="0" step="100" oninput="chPr()">
+            </div>
+          </div>
+          <div id="pr-info-an" class="info">
+            ℹ️ Scénario <strong>Affaires nouvelles</strong> : taux de pondération "standard" appliqué. L'augmentation de prime (ajout de garanties) suit également ce barème.
+          </div>
+          <div id="pr-info-pp" class="info" style="display:none">
+            ℹ️ Scénario <strong>Primes périodiques</strong> : si la prime annuelle HT ≥ 1 700 €, le taux majoré s'applique automatiquement.
+          </div>
+          <div class="prev">
+            <div><div class="prev-lbl">Taux pondération</div><div class="prev-val" id="pr-tx-p" style="font-size:18px">—</div></div>
+            <div><div class="prev-lbl">Production pondérée</div><div class="prev-val" id="pr-pp-p">—</div></div>
+            <div class="span2"><div class="prev-lbl">Surcommission estimée</div><div class="prev-val g" id="pr-sc-p">—</div></div>
+          </div>
+          <button class="btn btn-y" onclick="addContrat('pr')">Ajouter ce contrat →</button>
+        </div>
+
+        <!-- ─ REPRISES ─ -->
+        <div id="tab-rp" class="tp">
+          <div class="info" style="margin-bottom:14px">
+            ⬇️ <strong>Chute de contrat :</strong> saisir ici pour déduire de la PP totale.<br>
+            VP ≤ 18 000 €/an : reprises années 1–4. VP &gt; 18 000 €/an : années 1–5. VL : rachat ≥ 30 000 € dans les 4 premières années (si FE ≤ 1,5 %).
+          </div>
+          <div class="fg">
+            <label>Type de contrat concerné</label>
+            <select id="rp-vtype" onchange="chRp()">
+              <option value="vp-low">VP ≤ 18 000 €/an (reprise sur 4 ans)</option>
+              <option value="vp-high">VP &gt; 18 000 €/an (reprise sur 5 ans)</option>
+              <option value="vl">VL — rachat ≥ 30 000 € (FE ≤ 1,5 %)</option>
+            </select>
+          </div>
+          <div id="rp-vp-f">
+            <div class="fg">
+              <label>Production pondérée initiale générée (€)</label>
+              <input type="number" id="rp-pp-init" value="1000" min="0" step="100" oninput="chRp()">
+            </div>
+            <div class="fg">
+              <label>Année de l'impayé / événement</label>
+              <select id="rp-annee" onchange="chRp()">
+                <option value="1">1ère année — reprise 100 %</option>
+                <option value="2">2ème année — reprise 90 %</option>
+                <option value="3">3ème année — reprise 80 %</option>
+                <option value="4">4ème année — reprise 70 %</option>
+                <option value="5" id="rp-an5-opt" style="display:none">5ème année — reprise 60 % (VP &gt; 18k uniquement)</option>
+              </select>
+            </div>
+          </div>
+          <div id="rp-vl-f" style="display:none">
+            <div class="fg">
+              <label>PP initiale générée sur ce VL (€)</label>
+              <input type="number" id="rp-pp-init-vl" value="11000" min="0" step="500" oninput="chRp()">
+            </div>
+            <div class="fr">
+              <div class="fg">
+                <label>Montant du rachat (€)</label>
+                <input type="number" id="rp-rachat" value="30000" min="0" step="1000" oninput="chRp()">
+              </div>
+              <div class="fg">
+                <label>Montant du VL initial (€)</label>
+                <input type="number" id="rp-vl-init" value="100000" min="0" step="5000" oninput="chRp()">
+              </div>
+            </div>
+          </div>
+          <div class="prev red-bg">
+            <div><div class="prev-lbl">Taux de reprise</div><div class="prev-val r" id="rp-tx-p">—</div></div>
+            <div><div class="prev-lbl">PP reprise (débit)</div><div class="prev-val r" id="rp-pp-p">—</div></div>
+            <div class="span2"><div class="prev-lbl">Impact surcommission (débit)</div><div class="prev-val r" id="rp-sc-p">—</div></div>
+          </div>
+          <button class="btn btn-r" onclick="addReprise()">⬇ Enregistrer cette reprise</button>
+        </div>
+
+      </div><!-- /card -->
+
+      <!-- ── COMMISSION AVANCÉE VP ── -->
+      <div class="card">
+        <div class="card-title">💡 Commission Standard — Versement Programmé (avancée)</div>
+        <p style="font-size:12px;color:var(--muted);margin-bottom:14px">
+          Commission d'acquisition précomptée sur 1 à 7 ans.<br>
+          <strong>Formule :</strong> Prime annuelle × Frais d'entrée × 0,81 × Nb années
+        </p>
+        <div class="fr">
+          <div class="fg">
+            <label>Prime mensuelle (€/mois)</label>
+            <input type="number" id="cav-pm" value="300" min="0" step="50" oninput="calcCAV()">
+          </div>
+          <div class="fg">
+            <label>Frais d'entrée (%)</label>
+            <input type="number" id="cav-fe" value="3" min="0" max="4.5" step=".5" oninput="calcCAV()">
+          </div>
+        </div>
+        <div class="fr">
+          <div class="fg">
+            <label>Avance sur (années)</label>
+            <select id="cav-ans" onchange="calcCAV()">
+              <option>1</option><option>2</option><option>3</option><option>4</option>
+              <option selected>5</option><option>6</option><option>7</option>
+            </select>
+          </div>
+          <div class="fg">
+            <label>Prime annualisée</label>
+            <input type="text" id="cav-ann" readonly style="background:var(--bg);font-weight:700">
+          </div>
+        </div>
+        <div class="ok" style="margin-top:0">
+          Commission avancée estimée : <strong id="cav-result" style="font-size:16px">—</strong>
+          &nbsp;|&nbsp; <small id="cav-detail" style="color:var(--muted)">—</small>
+        </div>
+      </div>
+
+      <!-- ── DDA ── -->
+      <div class="card">
+        <div class="card-title">⚖️ Critères qualitatifs DDA</div>
+
+        <!-- Critères 1-3 -->
+        <div class="dda-item"><div class="dda-icon">1️⃣</div>
+          <div class="dda-text"><strong>Taux de rachat total (contrats &lt; 2 ans) &lt; 8 %</strong>
+          <span>Exercices N et N-1 — surveillance mensuelle par l'inspecteur</span></div></div>
+        <div class="dda-item"><div class="dda-icon">2️⃣</div>
+          <div class="dda-text"><strong>Taux de réduction VP (contrats &lt; 2 ans) &lt; 10 %</strong>
+          <span>Arrêté au 31/12/N</span></div></div>
+        <div class="dda-item"><div class="dda-icon">3️⃣</div>
+          <div class="dda-text"><strong>Taux de renonciation &lt; 5 %</strong>
+          <span>Sur la production de l'exercice</span></div></div>
+
+        <p style="font-size:11px;color:var(--muted);margin:14px 0 10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px">
+          Sanctions financières sur le taux AE (si taux AE ≥ 30 %) — Critères 4, 5, 6
+        </p>
+        <div class="sanction-table tw">
+        <table>
+          <thead><tr>
+            <th>Critère</th><th>Seuil requis</th>
+            <th>Encours &lt; 10 M€</th><th>Encours ≥ 10 M€</th>
+            <th>Statut</th>
+          </tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>4.</strong> Rétention VP PERIN (contrats 2021, 3ème–4ème année)</td>
+              <td>≥ 90 %</td>
+              <td class="penalty">− 2,5 %</td><td class="penalty">− 2 %</td>
+              <td><select id="dda4" onchange="calcDDA()" style="width:110px;font-size:11px;padding:3px 6px">
+                <option value="ok">✓ Respecté</option><option value="fail">✗ Non respecté</option></select></td>
+            </tr>
+            <tr>
+              <td><strong>5.</strong> Taux de transfert sortant PERIN (&gt; 3 ans, émis ≥ 2020)</td>
+              <td>≤ 6 %</td>
+              <td class="penalty">− 2,5 %</td><td class="penalty">− 2 %</td>
+              <td><select id="dda5" onchange="calcDDA()" style="width:110px;font-size:11px;padding:3px 6px">
+                <option value="ok">✓ Respecté</option><option value="fail">✗ Non respecté</option></select></td>
+            </tr>
+            <tr>
+              <td><strong>6.</strong> Taux de rachat portefeuille global Épargne (encours &gt; 10 M€)</td>
+              <td>≤ 10 %</td>
+              <td class="ok-val">0 %</td><td class="penalty">− 1 %</td>
+              <td><select id="dda6" onchange="calcDDA()" style="width:110px;font-size:11px;padding:3px 6px">
+                <option value="ok">✓ Respecté</option><option value="fail">✗ Non respecté</option></select></td>
+            </tr>
+          </tbody>
+        </table>
+        </div>
+        <div class="ae-result">
+          <div><div class="ae-lbl">Taux AE brut (protocole)</div><div class="ae-val" id="dda-ae-brut">28 %</div></div>
+          <div><div class="ae-lbl">Taux AE ajusté (après DDA)</div><div class="ae-val adjusted" id="dda-ae-adj">28 %</div></div>
+          <div class="span2"><div class="ae-lbl">Retenue totale appliquée</div><div class="ae-val r" id="dda-retenue" style="font-size:15px">— aucune retenue</div></div>
+        </div>
+        <div id="dda-warn-ae" class="warn" style="display:none">
+          ⚠️ Les sanctions DDA (critères 4, 5, 6) ne s'appliquent que si votre taux d'Allocations Exceptionnelles est ≥ 30 %.
+        </div>
+      </div>
+
+    </div><!-- /left -->
+
+    <!-- ═══ RIGHT ═══ -->
+    <div>
+
+      <!-- CONTRATS TABLE -->
+      <div class="card">
+        <div class="card-title">📋 Récapitulatif des lignes saisies</div>
+        <div id="empty-state" class="empty">
+          <div class="empty-icon">📂</div>
+          <p>Aucune ligne saisie.</p>
+          <p style="font-size:12px;margin-top:5px;color:#A0AEC0">Ajoutez des contrats ou des reprises via le formulaire.</p>
+        </div>
+        <div id="table-wrap" class="tw" style="display:none">
+          <table>
+            <thead><tr>
+              <th>#</th><th>Type</th><th>Description</th><th>Mode</th>
+              <th style="text-align:right">PP (€)</th>
+              <th style="text-align:right">Surco (€)</th>
+              <th></th>
+            </tr></thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TOTALS -->
+      <div class="totals">
+        <div class="tg">
+          <div><div class="tlbl">Production pondérée nette</div><div class="tval" id="total-pp">0 €</div></div>
+          <div><div class="tlbl">Surcommission nette totale</div><div class="tval" id="total-sc">0 €</div></div>
+        </div>
+      </div>
+
+      <!-- BREAKDOWN -->
+      <div class="card" id="breakdown-card" style="display:none">
+        <div class="card-title">📐 Détail des calculs</div>
+        <div id="breakdown-content"></div>
+      </div>
+
+      <!-- BARÈMES -->
+      <div class="card">
+        <div class="card-title">📊 Barèmes de pondération (référence)</div>
+        <div style="font-size:13px">
+
+          <p style="font-weight:700;color:var(--navy);margin-bottom:8px">📦 Épargne standard (AEA, ACA, ACP, Capi, PERO, IFC…)</p>
+          <div class="tw"><table style="font-size:12px;margin-bottom:16px">
+            <thead><tr><th>Versement</th><th>Condition UC</th><th>Part €</th><th>Part UC</th><th>Base calcul</th></tr></thead>
+            <tbody>
+              <tr><td>Libre (VL)</td><td>UC ≥ 40 %</td><td>1,0 %</td><td>11,0 %</td><td>Montant versé</td></tr>
+              <tr><td>Libre (VL)</td><td>UC &lt; 40 %</td><td>0,0 %</td><td>8,0 %</td><td>Montant versé</td></tr>
+              <tr><td>Programmé (VP)</td><td>UC ≥ 50 %</td><td>10,0 %</td><td>100,0 %</td><td>1ère prime annualisée</td></tr>
+              <tr><td>Programmé (VP)</td><td>UC &lt; 50 %</td><td>0,0 %</td><td>75,0 %</td><td>1ère prime annualisée</td></tr>
+            </tbody>
+          </table></div>
+
+          <p style="font-weight:700;color:var(--navy);margin-bottom:8px">🏦 PERIN (Abeille Retraite Plurielle — barème actuariel par âge)</p>
+          <div class="tw"><table style="font-size:11px;margin-bottom:16px">
+            <thead><tr>
+              <th>Âge</th>
+              <th colspan="2">VL — UC ≥ 40 %</th><th colspan="2">VL — UC &lt; 40 %</th>
+              <th colspan="2">VP — UC ≥ 50 %</th><th colspan="2">VP — UC &lt; 50 %</th>
+            </tr><tr>
+              <th></th><th>€</th><th>UC</th><th>€</th><th>UC</th><th>€</th><th>UC</th><th>€</th><th>UC</th>
+            </tr></thead>
+            <tbody>
+              <tr><td>≤ 59</td><td>1,0%</td><td>11,0%</td><td>0%</td><td>8,0%</td><td>10%</td><td>100%</td><td>0%</td><td>75%</td></tr>
+              <tr><td>60</td><td>0,8%</td><td>8,8%</td><td>0%</td><td>6,4%</td><td>8%</td><td>80%</td><td>0%</td><td>60%</td></tr>
+              <tr><td>61</td><td>0,6%</td><td>6,6%</td><td>0%</td><td>4,8%</td><td>6%</td><td>60%</td><td>0%</td><td>45%</td></tr>
+              <tr><td>62</td><td>0,4%</td><td>4,4%</td><td>0%</td><td>3,2%</td><td>4%</td><td>40%</td><td>0%</td><td>30%</td></tr>
+              <tr><td>63</td><td>0,2%</td><td>2,2%</td><td>0%</td><td>1,6%</td><td>2%</td><td>20%</td><td>0%</td><td>15%</td></tr>
+              <tr style="color:var(--red)"><td><strong>≥ 64</strong></td><td>0%</td><td>0%</td><td>0%</td><td>0%</td><td>0%</td><td>0%</td><td>0%</td><td>0%</td></tr>
+            </tbody>
+          </table></div>
+
+          <p style="font-weight:700;color:var(--navy);margin-bottom:8px">🛡️ Prévoyance individuelle</p>
+          <div class="tw"><table style="font-size:12px;margin-bottom:16px">
+            <thead><tr><th>Produit</th><th>Aff. nouvelles / augmentation prime</th><th>Primes périodiques ≥ 1 700 €/an</th></tr></thead>
+            <tbody>
+              <tr><td>Solution Prévoyance Pro</td><td>60 %</td><td>60 %</td></tr>
+              <tr><td>Senséo Prévoyance</td><td>60 %</td><td>75 %</td></tr>
+              <tr><td>Senséo LIBERAL / MEDICAL (hors inf./kiné)</td><td>70 %</td><td>85 %</td></tr>
+              <tr><td>Senséo MEDICAL médecin</td><td>90 %</td><td>90 %</td></tr>
+              <tr><td>Senséo MEDICAL infirmière, kiné</td><td>35 %</td><td>35 %</td></tr>
+              <tr><td>Senséo Prévoyance AGRICOLE</td><td>50 %</td><td>65 %</td></tr>
+              <tr><td>Garantie Emprunteur</td><td>70 %</td><td>85 %</td></tr>
+              <tr><td>Profil Clé &amp; Associés</td><td>70 %</td><td>85 %</td></tr>
+            </tbody>
+          </table></div>
+
+          <p style="font-weight:700;color:var(--navy);margin-bottom:8px">⬇️ Reprises VP — taux de reprise par année d'impayé</p>
+          <div class="tw"><table style="font-size:12px">
+            <thead><tr><th>Année impayé</th><th>VP ≤ 18 000 €/an</th><th>VP &gt; 18 000 €/an</th></tr></thead>
+            <tbody>
+              <tr><td>1ère année</td><td>100 %</td><td>100 %</td></tr>
+              <tr><td>2ème année</td><td>90 %</td><td>90 %</td></tr>
+              <tr><td>3ème année</td><td>80 %</td><td>80 %</td></tr>
+              <tr><td>4ème année</td><td>70 % <small style="color:var(--muted)">(restitution possible n+1)</small></td><td>70 %</td></tr>
+              <tr><td>5ème année</td><td>—</td><td>60 %</td></tr>
+            </tbody>
+          </table></div>
+          <div class="info" style="margin-top:12px">
+            <strong>VL — condition de reprise :</strong> Rachat cumulé ≥ 30 000 € dans les 4 premières années ET frais d'entrée ≤ 1,5 %. Montant reprise = montant rachat × pondération VL selon répartition par support.
+          </div>
+          <div class="info" style="margin-top:8px">
+            <strong>Formule générale :</strong> PP = Montant × Taux pondération &nbsp;|&nbsp; Surco = PP × Taux AE protocole
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /right -->
+  </div><!-- /grid -->
+</div><!-- /wrap -->
+
+<script>
+// ═══════════ TABLES ═══════════
+function epVL(uc){ return uc>=40?{e:.01,u:.11}:{e:0,u:.08} }
+function epVP(uc){ return uc>=50?{e:.10,u:1.00}:{e:0,u:.75} }
+
+const PERIN={
+  VL_H:[{m:59,e:.010,u:.110},{m:60,e:.008,u:.088},{m:61,e:.006,u:.066},{m:62,e:.004,u:.044},{m:63,e:.002,u:.022},{m:999,e:0,u:0}],
+  VL_L:[{m:59,e:0,u:.080},{m:60,e:0,u:.064},{m:61,e:0,u:.048},{m:62,e:0,u:.032},{m:63,e:0,u:.016},{m:999,e:0,u:0}],
+  VP_H:[{m:59,e:.10,u:1.00},{m:60,e:.08,u:.80},{m:61,e:.06,u:.60},{m:62,e:.04,u:.40},{m:63,e:.02,u:.20},{m:999,e:0,u:0}],
+  VP_L:[{m:59,e:0,u:.75},{m:60,e:0,u:.60},{m:61,e:0,u:.45},{m:62,e:0,u:.30},{m:63,e:0,u:.15},{m:999,e:0,u:0}]
+};
+function perinT(vt,age,uc){
+  const tbl=vt==='vl'?(uc>=40?PERIN.VL_H:PERIN.VL_L):(uc>=50?PERIN.VP_H:PERIN.VP_L);
+  return tbl.find(r=>age<=r.m)||{e:0,u:0};
+}
+
+const PREV={
+  sol_pro:        {lbl:'Solution Prévoyance Pro',              an:.60,pp:.60},
+  senseo:         {lbl:'Senséo Prévoyance',                    an:.60,pp:.75},
+  senseo_lib:     {lbl:'Senséo Prévoyance LIBERAL',            an:.70,pp:.85},
+  senseo_med_hors:{lbl:'Senséo MEDICAL (hors inf./kiné)',      an:.70,pp:.85},
+  senseo_med_inf: {lbl:'Senséo MEDICAL infirmière/kiné',       an:.35,pp:.35},
+  senseo_med_med: {lbl:'Senséo MEDICAL médecin',               an:.90,pp:.90},
+  senseo_agri:    {lbl:'Senséo Prévoyance AGRICOLE',           an:.50,pp:.65},
+  emprunteur:     {lbl:'Garantie Emprunteur',                  an:.70,pp:.85},
+  profil_cle:     {lbl:'Profil Clé & Associés',                an:.70,pp:.85}
+};
+
+const RP_RATES_LOW  =[1.00,.90,.80,.70];       // VP ≤ 18k
+const RP_RATES_HIGH =[1.00,.90,.80,.70,.60];   // VP > 18k
+
+// ═══════════ HELPERS ═══════════
+function v(id){return parseFloat(document.getElementById(id).value)||0}
+function s(id){return document.getElementById(id).value}
+function show(id,b){document.getElementById(id).style.display=b?'block':'none'}
+const EUR=new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR',minimumFractionDigits:2,maximumFractionDigits:2});
+function fmt(n){return EUR.format(n)}
+function pct(n){return (n*100).toFixed(1).replace('.',',')+' %'}
+function getAE(t){return t==='pr'?v('ae-pr')/100:v('ae-ep')/100}
+
+// ═══════════ CALC PP ═══════════
+function calcPP(type,p){
+  if(p.mode==='es') return 0;
+  if(type==='ep'){
+    const t=p.vtype==='vl'?epVL(p.uc):epVP(p.uc);
+    const base=p.vtype==='vl'?p.montant:p.primeAnn;
+    return base*(1-p.uc/100)*t.e+base*(p.uc/100)*t.u;
+  }
+  if(type==='pe'){
+    const t=perinT(p.vtype,p.age,p.uc);
+    const base=p.vtype==='vl'?p.montant:p.primeAnn;
+    return base*(1-p.uc/100)*t.e+base*(p.uc/100)*t.u;
+  }
+  if(type==='pr'){
+    const pd=PREV[p.produit];
+    const taux=p.scenario==='an'?pd.an:(p.prime>=1700?pd.pp:pd.an);
+    return p.prime*taux;
+  }
+  return 0;
+}
+
+function getDetail(type,p){
+  if(p.mode==='es') return 'Encours Sélection — surco non générée (PP compte pour l\'objectif).';
+  const lines=[];
+  if(type==='ep'){
+    const vt=p.vtype==='vl'?'VL':'VP';
+    const thr=p.vtype==='vl'?40:50;
+    const t=p.vtype==='vl'?epVL(p.uc):epVP(p.uc);
+    const base=p.vtype==='vl'?p.montant:p.primeAnn;
+    lines.push(`Seuil UC (${vt}) : UC ${p.uc>=thr?'≥':'<'} ${thr}% → taux € = ${(t.e*100).toFixed(1)}%, UC = ${(t.u*100).toFixed(1)}%`);
+    lines.push(`Part euros : ${fmt(base*(1-p.uc/100))} × ${(t.e*100).toFixed(1)}% = ${fmt(base*(1-p.uc/100)*t.e)}`);
+    lines.push(`Part UC : ${fmt(base*(p.uc/100))} × ${(t.u*100).toFixed(1)}% = ${fmt(base*(p.uc/100)*t.u)}`);
+  }
+  if(type==='pe'){
+    const t=perinT(p.vtype,p.age,p.uc);
+    const thr=p.vtype==='vl'?40:50;
+    const base=p.vtype==='vl'?p.montant:p.primeAnn;
+    lines.push(`Âge : ${p.age} ans | UC ${p.uc>=thr?'≥':'<'} ${thr}% → taux € = ${(t.e*100).toFixed(1)}%, UC = ${(t.u*100).toFixed(1)}%`);
+    lines.push(`Part euros : ${fmt(base*(1-p.uc/100))} × ${(t.e*100).toFixed(1)}% = ${fmt(base*(1-p.uc/100)*t.e)}`);
+    lines.push(`Part UC : ${fmt(base*(p.uc/100))} × ${(t.u*100).toFixed(1)}% = ${fmt(base*(p.uc/100)*t.u)}`);
+  }
+  if(type==='pr'){
+    const pd=PREV[p.produit];
+    const taux=p.scenario==='an'?pd.an:(p.prime>=1700?pd.pp:pd.an);
+    const scLabel=p.scenario==='an'?'Affaires nouvelles':`Primes périodiques (prime ${p.prime>=1700?'≥':'<'} 1 700 €)`;
+    lines.push(`Scénario : ${scLabel} → taux pondération = ${(taux*100).toFixed(0)}%`);
+    lines.push(`PP = ${fmt(p.prime)} × ${(taux*100).toFixed(0)}% = ${fmt(p.prime*taux)}`);
+  }
+  return lines.join('<br>');
+}
+
+// ═══════════ LIVE PREVIEWS ═══════════
+function chEp(){
+  const mode=s('ep-mode'),vtype=s('ep-vtype'),uc=v('ep-uc');
+  const mont=v('ep-montant'),pm=v('ep-pm'),primeAnn=pm*12;
+  show('ep-vl-f',vtype==='vl');show('ep-vp-f',vtype==='vp');
+  show('ep-info-es',mode==='es');
+  if(vtype==='vp') calcAvance();
+  const pp=calcPP('ep',{mode,vtype,uc,montant:mont,primeAnn});
+  const sc=pp*getAE('ep');
+  document.getElementById('ep-pp-p').textContent=fmt(pp);
+  document.getElementById('ep-sc-p').textContent=fmt(sc);
+}
+
+function chPe(){
+  const mode=s('pe-mode'),vtype=s('pe-vtype'),uc=v('pe-uc'),age=v('pe-age');
+  const mont=v('pe-montant'),pm=v('pe-pm'),primeAnn=pm*12;
+  show('pe-vl-f',vtype==='vl');show('pe-vp-f',vtype==='vp');
+  show('pe-w64',age>=64&&mode!=='es');show('pe-info-es',mode==='es');
+  const pp=calcPP('pe',{mode,vtype,uc,age,montant:mont,primeAnn});
+  const sc=pp*getAE('pe');
+  document.getElementById('pe-pp-p').textContent=fmt(pp);
+  document.getElementById('pe-sc-p').textContent=fmt(sc);
+}
+
+function chPr(){
+  const produit=s('pr-produit'),scenario=s('pr-scenario'),prime=v('pr-prime');
+  show('pr-info-an',scenario==='an');show('pr-info-pp',scenario==='pp');
+  const pd=PREV[produit];
+  const taux=scenario==='an'?pd.an:(prime>=1700?pd.pp:pd.an);
+  const pp=prime*taux;
+  const sc=pp*getAE('pr');
+  document.getElementById('pr-tx-p').textContent=pct(taux);
+  document.getElementById('pr-pp-p').textContent=fmt(pp);
+  document.getElementById('pr-sc-p').textContent=fmt(sc);
+}
+
+function chRp(){
+  const vtype=s('rp-vtype');
+  const isVL=vtype==='vl';
+  show('rp-vp-f',!isVL);show('rp-vl-f',isVL);
+  // Show/hide year 5 option
+  const an5=document.getElementById('rp-an5-opt');
+  an5.style.display=vtype==='vp-high'?'':'none';
+  // If vp-low and year 5 selected, reset to 4
+  if(vtype==='vp-low'&&s('rp-annee')==='5'){
+    document.getElementById('rp-annee').value='4';
+  }
+
+  let ppR=0,taux=0;
+  if(!isVL){
+    const ppInit=v('rp-pp-init');
+    const annee=parseInt(s('rp-annee'));
+    const rates=vtype==='vp-high'?RP_RATES_HIGH:RP_RATES_LOW;
+    taux=rates[annee-1]||0;
+    ppR=ppInit*taux;
+  } else {
+    const ppInit=v('rp-pp-init-vl');
+    const rachat=v('rp-rachat');
+    const initVL=v('rp-vl-init');
+    taux=initVL>0?rachat/initVL:0;
+    taux=Math.min(taux,1);
+    ppR=ppInit*taux;
+  }
+
+  const sc=ppR*getAE('ep');
+  document.getElementById('rp-tx-p').textContent=isVL?fmt(v('rp-rachat'))+' / '+fmt(v('rp-vl-init')):pct(taux);
+  document.getElementById('rp-pp-p').textContent='− '+fmt(ppR);
+  document.getElementById('rp-sc-p').textContent='− '+fmt(sc);
+}
+
+// ═══════════ COMMISSION AVANCÉE ═══════════
+function calcCAV(){
+  const pm=v('cav-pm'),fe=v('cav-fe'),ans=parseInt(s('cav-ans'))||5;
+  const ann=pm*12;
+  const comm=ann*(fe/100)*0.81*ans;
+  document.getElementById('cav-ann').value=fmt(ann);
+  document.getElementById('cav-result').textContent=fmt(comm);
+  document.getElementById('cav-detail').textContent=
+    fmt(ann)+' × '+fe.toFixed(1)+'% × 0,81 × '+ans+' ans';
+}
+
+// ═══════════ DDA CALC ═══════════
+function calcDDA(){
+  const cat=s('encours-cat');
+  const aeBrut=v('ae-ep');
+  const d4=s('dda4'),d5=s('dda5'),d6=s('dda6');
+  let retenue=0;
+  const isHigh=aeBrut>=30;
+  show('dda-warn-ae',!isHigh);
+  if(isHigh){
+    if(d4==='fail') retenue+=cat==='high'?2:2.5;
+    if(d5==='fail') retenue+=cat==='high'?2:2.5;
+    if(d6==='fail'&&cat==='high') retenue+=1;
+  }
+  const aeAdj=Math.max(aeBrut-retenue,0);
+  document.getElementById('dda-ae-brut').textContent=aeBrut.toFixed(1).replace('.',',')+' %';
+  document.getElementById('dda-ae-adj').textContent=aeAdj.toFixed(1).replace('.',',')+' %';
+  document.getElementById('dda-retenue').textContent=retenue>0?'− '+retenue.toFixed(1).replace('.',',')+' % sur le taux AE':'✓ Aucune retenue';
+}
+
+// ═══════════ TAB SWITCH ═══════════
+function sw(tab,btn){
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.tp').forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-'+tab).classList.add('active');
+}
+
+// ═══════════ CONTRATS STORE ═══════════
+let contrats=[],nextId=1;
+
+function modeLabel(m){return m==='am'?'Acq. Max':m==='em'?'Enc. Max':'Enc. Sél.'}
+
+function buildLabel(type,p){
+  if(type==='ep'){const vt=p.vtype==='vl'?'VL':'VP';const base=p.vtype==='vl'?fmt(p.montant):fmt(p.primeAnn/12)+'/mois';return `Épargne ${vt} — ${base} — UC ${p.uc}%`}
+  if(type==='pe'){const vt=p.vtype==='vl'?'VL':'VP';const base=p.vtype==='vl'?fmt(p.montant):fmt(p.primeAnn/12)+'/mois';return `PERIN ${vt} — ${base} — UC ${p.uc}% — ${p.age} ans`}
+  if(type==='pr'){return `Prévoyance — ${PREV[p.produit].lbl} — ${fmt(p.prime)}/an`}
+  if(type==='rp'){return p.rpLabel||'Reprise'}
+}
+
+function addContrat(type){
+  let p,pp,sc;
+  if(type==='ep'){
+    const primeAnn=v('ep-pm')*12;
+    p={mode:s('ep-mode'),vtype:s('ep-vtype'),uc:v('ep-uc'),montant:v('ep-montant'),primeAnn};
+  } else if(type==='pe'){
+    const primeAnn=v('pe-pm')*12;
+    p={mode:s('pe-mode'),vtype:s('pe-vtype'),uc:v('pe-uc'),age:v('pe-age'),montant:v('pe-montant'),primeAnn};
+  } else {
+    p={produit:s('pr-produit'),scenario:s('pr-scenario'),prime:v('pr-prime')};
+  }
+  pp=calcPP(type,p);sc=pp*getAE(type);
+  contrats.push({id:nextId++,type,p,pp,sc,ae:getAE(type),label:buildLabel(type,p),isReprise:false});
+  render();
+}
+
+function addReprise(){
+  const vtype=s('rp-vtype'),isVL=vtype==='vl';
+  let ppR=0,taux=0,label='';
+  if(!isVL){
+    const ppInit=v('rp-pp-init');
+    const annee=parseInt(s('rp-annee'));
+    const rates=vtype==='vp-high'?RP_RATES_HIGH:RP_RATES_LOW;
+    taux=rates[annee-1]||0;
+    ppR=ppInit*taux;
+    label=`Reprise VP (an ${annee}) — PP init ${fmt(ppInit)} — taux ${pct(taux)}`;
+  } else {
+    const ppInit=v('rp-pp-init-vl'),rachat=v('rp-rachat'),initVL=v('rp-vl-init');
+    taux=initVL>0?Math.min(rachat/initVL,1):0;
+    ppR=ppInit*taux;
+    label=`Reprise VL — rachat ${fmt(rachat)} / init ${fmt(initVL)}`;
+  }
+  const sc=ppR*getAE('ep');
+  contrats.push({id:nextId++,type:'rp',p:{},pp:-ppR,sc:-sc,ae:getAE('ep'),label,isReprise:true});
+  render();
+}
+
+function removeContrat(id){contrats=contrats.filter(c=>c.id!==id);render()}
+
+function recalcAll(){
+  contrats.forEach(c=>{
+    if(!c.isReprise){c.ae=getAE(c.type);c.sc=c.pp*c.ae;}
+    else{c.ae=getAE('ep');c.sc=c.pp*c.ae;}  // pp is already negative for reprises
+  });
+  chEp();chPe();chPr();chRp();calcDDA();
+  render();
+}
+
+// ═══════════ RENDER ═══════════
+function render(){
+  const empty=document.getElementById('empty-state');
+  const tw=document.getElementById('table-wrap');
+  const tbody=document.getElementById('tbody');
+
+  if(contrats.length===0){empty.style.display='block';tw.style.display='none';document.getElementById('breakdown-card').style.display='none';}
+  else{
+    empty.style.display='none';tw.style.display='block';
+    tbody.innerHTML=contrats.map((c,i)=>{
+      const cls=c.isReprise?'b-rp':({ep:'b-ep',pe:'b-pe',pr:'b-pr'}[c.type]);
+      const txt=c.isReprise?'REPRISE':({ep:'ÉPARGNE',pe:'PERIN',pr:'PRÉVOYANCE'}[c.type]);
+      const ppStr=c.isReprise?`<span style="color:var(--red)">− ${fmt(-c.pp)}</span>`:fmt(c.pp);
+      const scStr=c.isReprise?`<span style="color:var(--red)">− ${fmt(-c.sc)}</span>`:`<span style="color:var(--green);font-weight:700">${fmt(c.sc)}</span>`;
+      const modeStr=c.isReprise?'—':modeLabel(c.p.mode||'am');
+      return `<tr class="${c.isReprise?'reprise-row':''}">
+        <td style="color:var(--muted);font-weight:700">${i+1}</td>
+        <td><span class="badge ${cls}">${txt}</span></td>
+        <td style="font-size:12px">${c.label}</td>
+        <td><span class="badge b-es">${modeStr}</span></td>
+        <td style="text-align:right;font-weight:700">${ppStr}</td>
+        <td style="text-align:right">${scStr}</td>
+        <td><button class="btn-rm" onclick="removeContrat(${c.id})">✕</button></td>
+      </tr>`;
+    }).join('');
+
+    const bc=document.getElementById('breakdown-card');
+    bc.style.display='block';
+    document.getElementById('breakdown-content').innerHTML=contrats.map((c,i)=>{
+      if(c.isReprise) return `<div style="margin-bottom:12px;padding:12px;background:#FFF5F5;border-radius:8px;font-size:12px;border-left:3px solid var(--red)">
+        <strong style="font-size:13px">${i+1}. ${c.label}</strong><br>
+        <strong style="color:var(--red)">PP reprise = ${fmt(-c.pp)} | Impact surco = − ${fmt(-c.sc)}</strong>
+      </div>`;
+      return `<div style="margin-bottom:12px;padding:12px;background:var(--bg);border-radius:8px;font-size:12px;line-height:1.7">
+        <strong style="font-size:13px">${i+1}. ${c.label}</strong><br>
+        ${getDetail(c.type,c.p)}<br>
+        <strong>PP = ${fmt(c.pp)} &nbsp;|&nbsp; AE = ${pct(c.ae)} &nbsp;|&nbsp; Surco = ${fmt(c.sc)}</strong>
+      </div>`;
+    }).join('');
+  }
+  updateDisplay();
+}
+
+function updateDisplay(){
+  const totalPP=contrats.reduce((s,c)=>s+c.pp,0);
+  const totalSC=contrats.reduce((s,c)=>s+c.sc,0);
+  document.getElementById('total-pp').textContent=fmt(totalPP);
+  document.getElementById('total-sc').textContent=fmt(totalSC);
+}
+
+// ═══════════ INIT ═══════════
+chEp();chPe();chPr();chRp();calcCAV();calcDDA();
+</script>
+</body>
+</html>
